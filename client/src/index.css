@@ -1,0 +1,46 @@
+:root {
+  --text: #4b4453;
+  --text-h: #1a1523;
+  --bg: #f7f6fa;
+  --card-bg: #ffffff;
+  --border: #e5e4e7;
+  --accent: #9f2089;
+  --accent-dark: #7a1968;
+  --brand-plum: #570d48;
+  --rating-green: #038d63;
+  --danger: #d92d20;
+  --danger-bg: #fef2f2;
+  --success-bg: #ecfdf3;
+
+  font: 16px/145% -apple-system, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1, h2, h3 {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+input, textarea {
+  font: inherit;
+}

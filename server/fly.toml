@@ -1,0 +1,28 @@
+# Fly.io app config for the sapling-tracker backend (Express + better-sqlite3).
+# Run `fly launch --no-deploy` once to create the app (it will offer to use
+# this file), then `fly volumes create data --size 1` before the first deploy
+# so the SQLite file survives restarts.
+
+app = "sapling-tracker-api" # fly will ask you to rename this if it's taken
+
+primary_region = "bom" # Mumbai — change to whatever's closest to you
+
+[build]
+
+[env]
+  PORT = "4000"
+  DB_PATH = "/data/store.db"
+
+[[mounts]]
+  source = "data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 4000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"

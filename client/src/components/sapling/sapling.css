@@ -1,0 +1,396 @@
+:root {
+  --sap-pink: var(--accent);
+  --sap-pink-dark: var(--brand-plum);
+  --sap-green: var(--rating-green);
+  --sap-green-light: #e6f5ef;
+  --sap-amber: #a5822f;
+  --sap-amber-light: #fbf3e3;
+  --sap-dead-light: #f0efec;
+}
+
+/* ---------- Compact top-nav icon ---------- */
+
+.sapling-nav-icon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--sap-green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.sapling-nav-icon.status-wilted {
+  background: var(--sap-amber-light);
+}
+
+.sapling-nav-icon.status-dead {
+  background: var(--sap-dead-light);
+}
+
+.sapling-nav-icon.is-holding {
+  transform: scale(1.15);
+  box-shadow: 0 4px 14px rgba(159, 32, 137, 0.32);
+}
+
+.sapling-nav-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.sapling-ring-track,
+.sapling-ring-fill {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.sapling-nav-icon.is-holding .sapling-ring-track,
+.sapling-nav-icon.is-holding .sapling-ring-fill {
+  opacity: 1;
+}
+
+.sapling-ring-track {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.08);
+  stroke-width: 3;
+}
+
+.sapling-ring-fill {
+  fill: none;
+  stroke: var(--sap-pink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Persistent progress toward the next tree — "how many days away". */
+.sapling-milestone-ring-track {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.07);
+  stroke-width: 2.5;
+}
+
+.sapling-milestone-ring-fill {
+  fill: none;
+  stroke: var(--rating-green);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.sapling-nav-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Small green tick shown once watered for the day. */
+.sapling-check-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--rating-green);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px var(--card-bg);
+}
+
+/* Dim, continuously looping sprinkle cueing "still needs water today". */
+.sapling-idle-sprinkle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.idle-drop {
+  position: absolute;
+  top: 2px;
+  font-size: 9px;
+  opacity: 0;
+  filter: grayscale(0.4);
+  animation: idle-drip 1.8s ease-in infinite;
+}
+
+.id1 {
+  left: 9px;
+  animation-delay: 0s;
+}
+
+.id2 {
+  left: 23px;
+  animation-delay: 0.9s;
+}
+
+@keyframes idle-drip {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.7);
+  }
+  15% {
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.9);
+  }
+}
+
+/* ---------- Watering animation ---------- */
+
+.sapling-droplets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.droplet {
+  position: absolute;
+  top: 2px;
+  font-size: 10px;
+  opacity: 0;
+  animation: droplet-fall 1s ease-in forwards;
+}
+
+.d1 {
+  left: 9px;
+  animation-delay: 0s;
+}
+
+.d2 {
+  left: 22px;
+  animation-delay: 0.15s;
+}
+
+@keyframes droplet-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(26px) scale(1);
+  }
+}
+
+.sapling-shimmer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%);
+  animation: shimmer-pulse 1.1s ease-out forwards;
+}
+
+@keyframes shimmer-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* ---------- Modals ---------- */
+
+.sapling-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 15, 25, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.sapling-modal {
+  position: relative;
+  background: var(--card-bg);
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.sapling-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: #8a8393;
+  padding: 6px;
+}
+
+.sapling-milestone-art {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.sapling-milestone-modal h2 {
+  margin: 4px 0 10px;
+}
+
+.sapling-milestone-message {
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.sapling-milestone-counter {
+  background: var(--sap-green-light);
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.sapling-milestone-fineprint {
+  font-size: 12px;
+  color: #8a8393;
+  margin-bottom: 18px;
+}
+
+.sapling-milestone-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.sapling-btn-primary {
+  background: linear-gradient(90deg, var(--sap-pink), var(--sap-pink-dark));
+  color: white;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.sapling-btn-secondary {
+  background: white;
+  border: 1px solid var(--border);
+  color: var(--text-h);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* ---------- Profile modal ---------- */
+
+.sapling-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.sapling-profile-header h2 {
+  margin: 0 0 2px;
+  text-transform: capitalize;
+}
+
+.sapling-profile-substatus {
+  margin: 0;
+  font-size: 13px;
+  color: #8a8393;
+  text-transform: capitalize;
+}
+
+.sapling-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.sapling-stat {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 10px 4px;
+}
+
+.sapling-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.sapling-stat-label {
+  font-size: 11px;
+  color: #8a8393;
+  margin-top: 2px;
+}
+
+.sapling-profile-subheading {
+  text-align: left;
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.sapling-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.sapling-calendar-cell {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.sapling-calendar-cell.watered {
+  background: var(--sap-green-light);
+  border-color: #b7e4b7;
+}
+
+.sapling-community-line {
+  font-size: 12.5px;
+  color: var(--text);
+  background: linear-gradient(90deg, var(--sap-green-light), #fbeef8);
+  border-radius: 10px;
+  padding: 8px;
+}

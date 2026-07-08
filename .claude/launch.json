@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "client",
+      "runtimeExecutable": "/Users/nitish.kumar/.nvm/versions/node/v24.18.0/bin/npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "client"],
+      "port": 5173,
+      "env": {
+        "PATH": "/Users/nitish.kumar/.nvm/versions/node/v24.18.0/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      }
+    }
+  ]
+}
