@@ -8,20 +8,7 @@ const STAGE_LABELS = {
   full_tree: 'Full Tree',
 };
 
-function last14Days() {
-  const days = [];
-  for (let i = 13; i >= 0; i -= 1) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    days.push(d.toISOString().slice(0, 10));
-  }
-  return days;
-}
-
 export default function ProfileModal({ data, onClose }) {
-  const days = last14Days();
-  const watered = new Set(data.recent_watering_log);
-
   return (
     <div className="sapling-modal-overlay" onClick={onClose}>
       <div className="sapling-modal sapling-profile-modal" onClick={(e) => e.stopPropagation()}>
@@ -33,9 +20,6 @@ export default function ProfileModal({ data, onClose }) {
           <div>
             <h2>{STAGE_LABELS[data.current_stage]}</h2>
             <p className="sapling-profile-substatus">Status: {data.plant_status}</p>
-            {data.cohort_active_days != null && (
-              <p className="sapling-profile-substatus">Active {data.cohort_active_days}/30 days recently</p>
-            )}
           </div>
         </div>
 
@@ -60,15 +44,6 @@ export default function ProfileModal({ data, onClose }) {
               <div className="sapling-stat-label">Progress to goal</div>
             </div>
           )}
-        </div>
-
-        <h3 className="sapling-profile-subheading">Last 14 days</h3>
-        <div className="sapling-calendar">
-          {days.map((day) => (
-            <div key={day} className={`sapling-calendar-cell${watered.has(day) ? ' watered' : ''}`} title={day}>
-              {watered.has(day) ? '💧' : ''}
-            </div>
-          ))}
         </div>
 
         <div className="sapling-community-line">

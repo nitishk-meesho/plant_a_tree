@@ -124,16 +124,14 @@ function bucketForGap(daysSinceWater, decayDays) {
   return 'dead';
 }
 
-// Splits a user's personal goal into 4 equal-ish growth-stage thresholds —
-// identical logic to server/routes/sapling.js — so seeded snapshots match
-// what the live route would compute.
-function stageThresholds(goalDays) {
+// Stage is a live function of "% of personal goal achieved" — identical logic
+// to server/routes/sapling.js — so seeded snapshots match what the live route
+// would compute.
+function computeStage(streak, goalDays) {
   const segments = STAGES.length - 1;
-  const thresholds = [];
-  for (let s = 1; s <= segments; s += 1) {
-    thresholds.push(s === segments ? goalDays : Math.max(1, Math.round((goalDays * s) / segments)));
-  }
-  return thresholds;
+  const pct = goalDays > 0 ? streak / goalDays : 0;
+  const idx = Math.min(Math.max(Math.floor(pct * segments), 0), segments);
+  return STAGES[idx];
 }
 
 function applyDecay(state, dateStr, decayDays) {
@@ -142,7 +140,7 @@ function applyDecay(state, dateStr, decayDays) {
   const bucket = bucketForGap(gap, decayDays);
   if (state.plant_status === bucket) return;
   if (bucket === 'wilted') {
-    state.current_stage = STAGES[Math.max(0, STAGES.indexOf(state.current_stage) - 1)];
+    state.current_stage = STAGES[0];
     state.current_streak = 0;
     state.plant_status = 'wilted';
   } else if (bucket === 'dead') {
@@ -163,7 +161,6 @@ function applyDecay(state, dateStr, decayDays) {
 function simulateActiveDaysUser(activeDays, goalDays, decayDays, todayStr) {
   const wateredOffsets = new Set();
   for (let d = 1; d <= activeDays; d += 1) wateredOffsets.add(d);
-  const thresholds = stageThresholds(goalDays);
 
   const state = {
     current_streak: 0,
@@ -189,9 +186,8 @@ function simulateActiveDaysUser(activeDays, goalDays, decayDays, todayStr) {
       state.plant_status = 'healthy';
       state.last_watered_date = dateStr;
 
-      let idx = prevIdx;
-      if (idx < STAGES.length - 1 && state.current_streak >= thresholds[idx]) idx += 1;
-      state.current_stage = STAGES[idx];
+      state.current_stage = computeStage(state.current_streak, goalDays);
+      const idx = STAGES.indexOf(state.current_stage);
 
       if (prevIdx < MILESTONE_STAGE_INDEX && idx === MILESTONE_STAGE_INDEX) {
         state.total_trees_planted_via_milestones += 1;

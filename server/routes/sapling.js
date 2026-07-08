@@ -34,17 +34,16 @@ function bucketForGap(daysSinceWater, decayDays) {
   return 'dead';
 }
 
-// Splits a user's personal goal into 4 equal-ish growth-stage thresholds
-// (seed -> sprout -> sapling -> young_tree -> full_tree). The last threshold
-// always equals goal_days exactly, so reaching the goal always means a Full
-// Tree. Mirrors what's used in seed.js so live and seeded data stay consistent.
-function stageThresholds(goalDays) {
+// Stage is a live function of "% of personal goal achieved" — current_streak
+// as a share of goal_days — not a sticky counter. 4 equal bands span the 5
+// stages: 0-24% seed, 25-49% sprout, 50-74% sapling, 75-99% young_tree,
+// 100%+ full_tree. Recomputed fresh on every water/decay so it always
+// reflects exactly where the streak currently stands relative to the goal.
+function computeStage(streak, goalDays) {
   const segments = STAGES.length - 1;
-  const thresholds = [];
-  for (let s = 1; s <= segments; s += 1) {
-    thresholds.push(s === segments ? goalDays : Math.max(1, Math.round((goalDays * s) / segments)));
-  }
-  return thresholds;
+  const pct = goalDays > 0 ? streak / goalDays : 0;
+  const idx = Math.min(Math.max(Math.floor(pct * segments), 0), segments);
+  return STAGES[idx];
 }
 
 const getState = db.prepare('SELECT * FROM sapling_state WHERE user_id = ?');
@@ -81,8 +80,8 @@ function applyDecay(state, todayStr, decayDays) {
   if (state.plant_status === targetBucket) return state; // no new transition to apply
 
   if (targetBucket === 'wilted') {
-    const idx = Math.max(0, STAGES.indexOf(state.current_stage) - 1);
-    state.current_stage = STAGES[idx];
+    // Streak resets, so the goal-percentage-driven stage naturally falls to seed too.
+    state.current_stage = STAGES[0];
     state.current_streak = 0;
     state.plant_status = 'wilted';
     updateState.run(state);
@@ -164,15 +163,8 @@ router.post('/sapling/water', (req, res) => {
   state.plant_status = 'healthy';
   state.last_watered_date = todayStr;
 
-  // Sticky stage: only ever advances (by at most one step per watering) when
-  // the new streak reaches the next personalized threshold. Decay handles
-  // decreases separately, so this never recomputes stage from scratch.
-  const thresholds = stageThresholds(meta.goal_days);
-  let stageIndex = previousStageIndex;
-  if (stageIndex < STAGES.length - 1 && state.current_streak >= thresholds[stageIndex]) {
-    stageIndex += 1;
-  }
-  state.current_stage = STAGES[stageIndex];
+  state.current_stage = computeStage(state.current_streak, meta.goal_days);
+  const stageIndex = STAGES.indexOf(state.current_stage);
 
   const milestoneReached = previousStageIndex < MILESTONE_STAGE_INDEX && stageIndex === MILESTONE_STAGE_INDEX;
   if (milestoneReached) {
